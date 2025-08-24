@@ -2,14 +2,14 @@ import os
 from copy import deepcopy
 from datetime import datetime
 import random
-from utils import get_environments, create_kitchen_environment_from_processed_data
+from utils import *
 
 import numpy as np
 
 from deadline_env import Actions, DeadlineEnv
 
 total_test_episodes = 1000
-max_ep_len = 41
+max_ep_len = 21
 
 
 def weighted_average(cumulative_probabilities_map):
@@ -144,9 +144,9 @@ def compute_success(plan_i, action_i, timestep, cur_planning, execution_time, ac
 if __name__ == '__main__':
     proba_success = {}
 
-    envs = [create_kitchen_environment_from_processed_data("binned",2, 1)]
+    envs = [create_navigation_environment()]
 
-    p_norms = [1]
+    p_norms = [10]
 
     print("started")
 
@@ -161,7 +161,7 @@ if __name__ == '__main__':
                                            round(env.state[env.get_pt(i)]), round(env.state[env.get_et(i)]),
                                            env.m_actions,
                                            env.m_actions[i][round(env.state[env.get_ri(i)])].shared,
-                                           env.deadline, 1)
+                                           env.deadline, p_norms[0])
 
     print(proba_success)
 
@@ -169,7 +169,7 @@ if __name__ == '__main__':
         for index, env_2 in enumerate(envs):
             total_reward = 0
             for ep in range(1, total_test_episodes + 1):
-                if ep % 2 == 0:
+                if ep % 100 == 0:
                     print(f"Episode {ep}, Average Reward Per {ep} Episodes: {float(total_reward) / ep}")
 
                 ep_reward = 0

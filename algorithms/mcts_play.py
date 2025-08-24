@@ -21,15 +21,23 @@ def print_state(state):
 
 def play():
     mcts_print = False
-    envs = [create_kitchen_environment_from_processed_data("binned",2, 1)]
+    envs = get_environments()
+    envs.extend([create_navigation_environment()])
 
-    total_episode = 100
+    total_episode = 0
 
     for index, tmp_env in enumerate(envs):
         total_success = 0
         mean_times = compute_total_mean(tmp_env)
         allocated_time = min(mean_times.values(), key=lambda x: x)
-        for _ in range(total_episode):
+        print(allocated_time)
+        for epi in range(total_episode):
+            if epi != 0 and epi % 10 == 0:
+                # save current success rate to file
+                with open("runs/mcts_results.txt", "a") as f:
+                    f.write(f"Environment {index + 1} - Average Reward Per {epi} Episodes: {float(total_success) / epi}\n")
+                f.close()
+
             env = deepcopy(tmp_env)
             env.reset()
             # print(env.state)
@@ -65,7 +73,7 @@ def play():
             elif mcts_print:
                 print("Failed")
 
-        print(f"Environment {index + 1} - Average Reward Per {total_episode} Episodes: {float(total_success) / total_episode}")
+        # print(f"Environment {index + 1} - Average Reward Per {total_episode} Episodes: {float(total_success) / total_episode}")
 
 
 

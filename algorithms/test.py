@@ -1,4 +1,5 @@
-from env import DeadlineEnv, Actions
+from deadline_env import Actions, DeadlineEnv
+from utils import *
 from ppo import PPO
 import numpy as np
 import time
@@ -56,30 +57,31 @@ def test():
     # max_ep_len = 1500           # max timesteps in one episode
     # action_std = 0.1            # set same std for action distribution which was used while saving
 
+    env = create_navigation_environment()
 
-    a11 = Actions((5, 1), (5, 1))
-    a12 = Actions((5, 1), (5, 1))
-    a13 = Actions((7, 1), (7, 1))
+    # a11 = Actions((5, 1), (5, 1))
+    # a12 = Actions((5, 1), (5, 1))
+    # a13 = Actions((7, 1), (7, 1))
+    #
+    # a21 = Actions((10, 1), (30, 1))
+    # a22 = Actions((20, 1), (7, 1))
+    # a23 = Actions((10, 2), (7, 1))
+    #
+    # a31 = Actions((7, 1), (20, 2))
+    # a32 = Actions((3, 1), (30, 1))
+    # a33 = Actions((3, 1), (20, 1))
+    #
+    # a41 = Actions((3, 1), (3, 1))
+    # a42 = Actions((3, 1), (3, 1))
+    # a43 = Actions((13, 2), (80, 1))
+    # env = DeadlineEnv(4, [[a11, a12, a13], [a21, a22, a23], [a31, a32, a33], [a41, a42, a43]], 60)
 
-    a21 = Actions((10, 1), (30, 1))
-    a22 = Actions((20, 1), (7, 1))
-    a23 = Actions((10, 2), (7, 1))
-
-    a31 = Actions((7, 1), (20, 2))
-    a32 = Actions((3, 1), (30, 1))
-    a33 = Actions((3, 1), (20, 1))
-
-    a41 = Actions((3, 1), (3, 1))
-    a42 = Actions((3, 1), (3, 1))
-    a43 = Actions((13, 2), (80, 1))
-    env = DeadlineEnv(4, [[a11, a12, a13], [a21, a22, a23], [a31, a32, a33], [a41, a42, a43]], 60)
-
-    max_ep_len = 61         # max timesteps in one episode
+    max_ep_len = 21         # max timesteps in one episode
 
     render = False              # render environment on screen
     frame_delay = 1            # if required; add delay b/w frames
 
-    total_test_episodes = 1000    # total num of testing episodes
+    total_test_episodes = 10000    # total num of testing episodes
 
     K_epochs = 80               # update policy for K epochs
     eps_clip = 0.2              # clip parameter for PPO
@@ -135,7 +137,8 @@ def test():
         ppo_agent.buffer.clear()
 
         test_running_reward +=  ep_reward
-        print('Episode: {} \t\t Reward: {}'.format(ep, round(ep_reward, 2)))
+        if ep % 500 == 0:
+            print('Episode: {} \t\t Reward: {}'.format(ep, round(ep_reward, 2)))
         ep_reward = 0
 
 

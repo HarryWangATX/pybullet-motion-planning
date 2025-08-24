@@ -2234,7 +2234,15 @@ def get_custom_limits(body, joints, custom_limits={}, circular_limits=UNBOUNDED_
             joint_limits.append(circular_limits)
         else:
             joint_limits.append(get_joint_limits(body, joint))
-    return zip(*joint_limits)
+
+    # return joint_limits[0], joint_limits[1]
+    l_rect = []
+    u_rect = []
+    for i in range(len(joint_limits[0])):
+        l_rect.append((joint_limits[0][i][0], joint_limits[1][i][0]))
+        u_rect.append((joint_limits[0][i][1], joint_limits[1][i][1]))
+
+    return l_rect, u_rect
 
 #####################################
 
@@ -3669,6 +3677,10 @@ def uniform_generator(d):
     while True:
         yield np.random.uniform(size=d)
 
+def uniform_generator_rect(d, lower, upper):
+    while True:
+        yield random_rectangle(lower, upper), np.random.uniform(size=d)
+
 def sample_norm(mu, sigma, lower=0., upper=INF):
     # scipy.stats.truncnorm
     assert lower <= upper
@@ -3695,6 +3707,9 @@ def halton_generator(d, seed=None):
         [weights] = sequencer.get(1)
         yield np.array(weights)
 
+def unit_generator_2(d, lower, upper):
+    return uniform_generator_rect(d, lower, upper)
+
 def unit_generator(d, use_halton=False):
     if use_halton:
         try:
@@ -3704,16 +3719,22 @@ def unit_generator(d, use_halton=False):
             use_halton = False
     return halton_generator(d) if use_halton else uniform_generator(d)
 
+def random_rectangle(lower, upper):
+    areas = [(upp[0] - low[0]) * (upp[1] - low[1]) for low, upp in zip(lower, upper)]
+    total_area = sum(areas)
+
+    probabilities = [area / total_area for area in areas]
+    selected_index = np.random.choice(len(lower), p=probabilities)
+
+    return lower[selected_index], upper[selected_index]
+
 def interval_generator(lower, upper, **kwargs):
-    assert len(lower) == len(upper)
-    assert np.less_equal(lower, upper).all()
-    if np.equal(lower, upper).all():
-        return iter([lower])
-    return (convex_combination(lower, upper, w=weights) for weights in unit_generator(d=len(lower), **kwargs))
+    return (convex_combination(rects[0], rects[1], w=weights) for rects, weights in unit_generator_2(len(lower[0]), lower, upper, **kwargs))
 
 def get_sample_fn(body, joints, custom_limits={}, **kwargs):
     lower_limits, upper_limits = get_custom_limits(body, joints, custom_limits, circular_limits=CIRCULAR_LIMITS)
     generator = interval_generator(lower_limits, upper_limits, **kwargs)
+
     def fn():
         return tuple(next(generator))
     return fn
@@ -3795,6 +3816,7 @@ def get_default_resolutions(body, joints, resolutions=None):
 def get_extend_fn(body, joints, resolutions=None, norm=2):
     # norm = 1, 2, INF
     resolutions = get_default_resolutions(body, joints, resolutions)
+    print("Resolution, ", resolutions)
     difference_fn = get_difference_fn(body, joints)
     def fn(q1, q2):
         #steps = int(np.max(np.abs(np.divide(difference_fn(q2, q1), resolutions))))
@@ -3884,13 +3906,14 @@ def get_self_link_pairs(body, joints, disabled_collisions=set(), only_moving=Tru
 
 def get_limits_fn(body, joints, custom_limits={}, verbose=False):
     lower_limits, upper_limits = get_custom_limits(body, joints, custom_limits)
-
     def limits_fn(q):
-        if not all_between(lower_limits, q, upper_limits):
-            #print('Joint limits violated')
-            #if verbose: print(lower_limits, q, upper_limits)
-            return True
-        return False
+        good = False
+        for i in range(len(lower_limits)):
+            if not all_between(lower_limits[i], q, upper_limits[i]):
+                good = good or False
+            else:
+                good = True
+        return not good
     return limits_fn
 
 def get_collision_fn(body, joints, obstacles=[], attachments=[], self_collisions=True, disabled_collisions=set(),
@@ -3945,6 +3968,9 @@ def get_collision_fn(body, joints, obstacles=[], attachments=[], self_collisions
                 #print(get_body_name(body1), get_body_name(body2))
                 if verbose: print(body1, body2)
                 return True
+
+
+
         return False
     return collision_fn
 
@@ -4011,7 +4037,7 @@ def plan_joint_motion(body, joints, end_conf, obstacles=[], attachments=[],
         return None
 
     if algorithm is None:
-        from motion_planners.rrt_connect import birrt
+        from motion.motion_planners.rrt_connect import birrt
         return birrt(start_conf, end_conf, distance_fn, sample_fn, extend_fn, collision_fn, **kwargs)
     return solve(start_conf, end_conf, distance_fn, sample_fn, extend_fn, collision_fn,
                  algorithm=algorithm, weights=weights, **kwargs)

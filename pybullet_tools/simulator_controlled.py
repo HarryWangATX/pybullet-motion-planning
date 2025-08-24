@@ -1,10 +1,3 @@
-import multiprocessing
-import time
-import random
-import psutil
-import os
-from motion_env import DeadlineEnv
-
 # total algorithm time took
 # total time of the whole thing
 # total time of the motion planning
@@ -17,20 +10,15 @@ from motion_env import DeadlineEnv
 
 from __future__ import print_function
 
-import os
-
 import pybullet as p
 import time
-import numpy as np
 
-from pybullet_tools.pr2_utils import TOP_HOLDING_LEFT_ARM, PR2_URDF, DRAKE_PR2_URDF, TURTLE_URDF, \
-    SIDE_HOLDING_LEFT_ARM, PR2_GROUPS, open_arm, get_disabled_collisions, REST_LEFT_ARM, rightarm_from_leftarm
-from pybullet_tools.utils import set_base_values, joint_from_name, quat_from_euler, set_joint_position, set_pose, \
-    set_joint_positions, add_data_path, connect, plan_base_motion, plan_joint_motion, enable_gravity, \
-    joint_controller, dump_body, load_model, joints_from_names, wait_if_gui, disconnect, get_joint_positions, \
-    get_link_pose, link_from_name, HideOutput, get_pose, wait_if_gui, load_pybullet, set_quat, Euler, PI, RED, add_line, \
-    wait_for_duration, LockRenderer, base_aligned_z, Point, set_point, get_aabb, stable_z_on_aabb, AABB, join_paths, \
-    get_parent_dir
+from pybullet_tools.pr2_utils import PR2_URDF, DRAKE_PR2_URDF, PR2_GROUPS, get_disabled_collisions
+from pybullet_tools.utils import set_base_values, joint_from_name, quat_from_euler, set_joint_positions, add_data_path, \
+    connect, plan_base_motion, plan_joint_motion, enable_gravity, \
+    joint_controller, dump_body, load_model, joints_from_names, disconnect, get_link_pose, link_from_name, HideOutput, \
+    wait_if_gui, load_pybullet, set_quat, Euler, PI, wait_for_duration, LockRenderer, base_aligned_z, Point, set_point, \
+    get_aabb
 
 # TODO: consider making this a function
 SLEEP = None  # None | 0.05
@@ -55,7 +43,7 @@ def test_base_motion(pr2, base_start, base_goal, obstacles=[]):
             wait_for_duration(SLEEP)
 
 
-def test_drake_base_motion(pr2, base_start, base_goal, obstacles, rect_1, rect_2, id):
+def test_drake_base_motion(pr2, base_start, base_goal, obstacles, rect_1, rect_2):
     # TODO: combine this with test_arm_motion
     """
     Drake's PR2 URDF has explicit base joints
@@ -81,6 +69,7 @@ def test_drake_base_motion(pr2, base_start, base_goal, obstacles, rect_1, rect_2
     end_time = time.time()
 
     print("Time", end_time - start_time)
+    print(base_path)
     print(len(base_path))
 
     return len(base_path)
@@ -139,10 +128,11 @@ def test_ikfast(pr2):
 
 #####################################
 
-def run(rect_x, rect_y, plan_start, plan_end, plan_length, mutable_results, use_pr2_drake=True):
+def run(rect_x, rect_y, plan_start, plan_end, plan_length, mutable_results, connection, use_pr2_drake=True):
     connect(use_gui=True)
     add_data_path()
 
+    plane = p.loadURDF("plane.urdf")
     short_wall_open_mid = load_pybullet("models/short_wall.urdf", fixed_base=True)
     short_wall_open_mid_1 = load_pybullet("models/short_wall.urdf", fixed_base=True)
     short_wall_open_mid_2 = load_pybullet("models/short_wall.urdf", fixed_base=True)
@@ -322,13 +312,12 @@ def run(rect_x, rect_y, plan_start, plan_end, plan_length, mutable_results, use_
     set_point(pr2, Point(z=z))
     print(get_aabb(pr2))
 
+    # test_drake_base_motion(pr2, plan_start[0], plan_end[0], obstacles=obstacles, rect_1=[rect_x[0]], rect_2=[rect_y[0]])
+    time.sleep(5)
     for plan_idx in range(plan_length):
-        exec_time = test_drake_base_motion(pr2, plan_start[plan_idx], plan_end[plan_idx], obstacles, [rect_x],
-                               [rect_y[plan_idx]], plan_idx)
+        exec_time = test_drake_base_motion(pr2, plan_start[plan_idx], plan_end[plan_idx], obstacles, [rect_x[plan_idx]],
+                                           [rect_y[plan_idx]])
 
-        mutable_results[0] = (plan_idx, exec_time)
-
+        connection.send(exec_time)
 
     disconnect()
-
-    return

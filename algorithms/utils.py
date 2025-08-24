@@ -1,3 +1,4 @@
+import copy
 import pickle
 from copy import deepcopy
 
@@ -79,63 +80,29 @@ def scale_down_execution_maps(execution_maps, scaling_factor):
     return new_map
 
 
-def create_kitchen_environment_from_processed_data(folder_name, side_iteration=1, top_iteration=1):
-    num_side = 2
-    num_top = 4
+def create_navigation_environment():
+    num_plans = 4
+    iteration = 0
+    planning_times = [None] * num_plans
+    exec_times = [None] * num_plans
 
-    side_planning_cumulative_density_maps = [None] * num_side
-    top_planning_cumulative_density_maps = [None] * num_top
-
-    side_exec_density_maps = [None] * num_side
-    top_exec_density_maps = [None] * num_top
-
-    for i in range(num_side):
-        with open(f'results/{folder_name}/planning_density_map_{i}_side_{side_iteration}.pkl', 'rb') as f:
-            side_planning_cumulative_density_maps[i] = pickle.load(f)
+    for plan_id in range(num_plans):
+        with open(f'runs/processed/planning_density_map_{plan_id}_{iteration}.pkl', 'rb') as f:
+            planning_times[plan_id] = pickle.load(f)
         f.close()
 
-        with open(f'results/{folder_name}/exec_density_map_{i}_side_{side_iteration}.pkl', 'rb') as f:
-            side_exec_density_maps[i] = pickle.load(f)
+        with open(f'runs/processed/exec_density_map_{plan_id}_{iteration}.pkl', 'rb') as f:
+            exec_times[plan_id] = pickle.load(f)
         f.close()
 
-    for i in range(num_top):
-        with open(f'results/{folder_name}/planning_density_map_{i}_top_{top_iteration}.pkl', 'rb') as f:
-            top_planning_cumulative_density_maps[i] = pickle.load(f)
-        f.close()
+    actions = [[] for _ in range(num_plans)]
 
-        with open(f'results/{folder_name}/exec_density_map_{i}_top_{top_iteration}.pkl', 'rb') as f:
-            top_exec_density_maps[i] = pickle.load(f)
-        f.close()
+    for plan_id in range(num_plans):
+        for action in planning_times[plan_id]:
+            actions[plan_id].append(Actions(planning_times[plan_id][action], exec_times[plan_id][action], [plan_id]))
 
-    # combine side env and top env together
+    actions[1][0].shared = [1, 2]
+    actions[2][0] = copy.deepcopy(actions[1][0])
 
-    actions = [[] for _ in range(num_side * num_top)]
-
-    plan_cnt = 0
-    for i in range(num_side):
-        for j in range(num_top):
-            for side_action_id in side_planning_cumulative_density_maps[i]:
-                # print(plan_cnt, side_action_id, side_planning_cumulative_density_maps[i][side_action_id])
-                actions[plan_cnt].append(Actions(side_planning_cumulative_density_maps[i][side_action_id],
-                                                 side_exec_density_maps[i][side_action_id], [plan_cnt]))
-
-            for top_action_id in top_planning_cumulative_density_maps[j]:
-                # print(plan_cnt, top_action_id, top_exec_density_maps[j][top_action_id])
-                actions[plan_cnt].append(Actions(top_planning_cumulative_density_maps[j][top_action_id],
-                                                 top_exec_density_maps[j][top_action_id], [plan_cnt]))
-
-            plan_cnt += 1
-
-    # for i in range(8):
-    #     for j in range(len(actions[i])):
-    #         print(actions[i][j].P)
-    #         print(actions[i][j].E)
-    #         print(actions[i][j].shared)
-    #         print()
-    #
-    #     print("=====================================")
-
-
-    kitchen_env = DeadlineEnv(num_side * num_top, actions, 40)
-
-    return kitchen_env
+    env = DeadlineEnv(num_plans, actions, 20)
+    return env

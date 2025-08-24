@@ -7,6 +7,7 @@ import numpy as np
 
 from deadline_env import Actions, DeadlineEnv
 from ppo import PPO
+from utils import *
 
 def linear(x):
     return x / 5.0
@@ -30,12 +31,12 @@ def train():
     print("============================================================================================")
 
     ####### initialize environment hyperparameters ######
-    max_ep_len = 61                   # max timesteps in one episode (1000)
-    max_training_timesteps = int(5e5)   # break training loop if timeteps > max_training_timesteps (3e6)
+    max_ep_len = 21                     # max timesteps in one episode (1000)
+    max_training_timesteps = int(5e6)   # break training loop if timeteps > max_training_timesteps (3e6)
 
     print_freq = max_ep_len * 50        # print avg reward in the interval (in num timesteps)
-    log_freq = max_ep_len * 2           # log avg reward in the interval (in num timesteps)
-    save_model_freq = int(1e5)          # save model frequency (in num timesteps) (1e5)
+    log_freq = max_ep_len * 50          # log avg reward in the interval (in num timesteps)
+    save_model_freq = int(1e6)          # save model frequency (in num timesteps) (1e5)
     #####################################################
 
     ## Note : print/log frequencies should be > than max_ep_len
@@ -60,22 +61,24 @@ def train():
     #
     # env = DeadlineEnv(2, [[a11], [a21]], 7)
 
-    a11 = Actions((5, 1), (5, 1))
-    a12 = Actions((5, 1), (5, 1))
-    a13 = Actions((7, 1), (7, 1))
-
-    a21 = Actions((10, 1), (30, 1))
-    a22 = Actions((20, 1), (7, 1))
-    a23 = Actions((10, 2), (7, 1))
-
-    a31 = Actions((7, 1), (20, 2))
-    a32 = Actions((3, 1), (30, 1))
-    a33 = Actions((3, 1), (20, 1))
-
-    a41 = Actions((3, 1), (3, 1))
-    a42 = Actions((3, 1), (3, 1))
-    a43 = Actions((13, 2), (80, 1))
-    env = DeadlineEnv(4, [[a11, a12, a13], [a21, a22, a23], [a31, a32, a33], [a41, a42, a43]], 60)
+    env = create_navigation_environment()
+    #
+    # a11 = Actions((5, 1), (5, 1))
+    # a12 = Actions((5, 1), (5, 1))
+    # a13 = Actions((7, 1), (7, 1))
+    #
+    # a21 = Actions((10, 1), (30, 1))
+    # a22 = Actions((20, 1), (7, 1))
+    # a23 = Actions((10, 2), (7, 1))
+    #
+    # a31 = Actions((7, 1), (20, 2))
+    # a32 = Actions((3, 1), (30, 1))
+    # a33 = Actions((3, 1), (20, 1))
+    #
+    # a41 = Actions((3, 1), (3, 1))
+    # a42 = Actions((3, 1), (3, 1))
+    # a43 = Actions((13, 2), (80, 1))
+    # env = DeadlineEnv(4, [[a11, a12, a13], [a21, a22, a23], [a31, a32, a33], [a41, a42, a43]], 60)
 
     # state space dimension
     state_dim = env.state.shape[0]

@@ -2,7 +2,7 @@ from utils import *
 
 if __name__ == '__main__':
     envs = get_environments()
-    envs.append(create_kitchen_environment_from_processed_data("binned", 2, 1))
+    envs.append(create_navigation_environment())
     # get round robin statistics
 
     run_episodes = 10000

@@ -7,7 +7,7 @@ import numpy as np
 from utils import *
 
 total_test_episodes = 10000
-max_ep_len = 41
+max_ep_len = 21
 num_actions = 2
 
 
@@ -53,7 +53,7 @@ def compute_total_mean(env):
 
 
 if __name__ == '__main__':
-    envs = [create_kitchen_environment_from_processed_data("binned",2, 1)]
+    envs = [create_navigation_environment()]
 
     for index, env in enumerate(envs):
         plan_times = compute_total_mean(env)

@@ -2,7 +2,7 @@ import os
 from copy import deepcopy
 from datetime import datetime
 import random
-from utils import get_environments, create_kitchen_environment_from_processed_data
+from utils import *
 
 import numpy as np
 
@@ -144,9 +144,9 @@ def compute_success(plan_i, action_i, timestep, cur_planning, execution_time, ac
 if __name__ == '__main__':
     proba_success = {}
 
-    envs = [create_kitchen_environment_from_processed_data("binned",2, 1)]
+    envs = [create_navigation_environment()]
 
-    p_norms = [1]
+    p_norms = [10]
 
     print("started")
 
@@ -161,7 +161,7 @@ if __name__ == '__main__':
                                            round(env.state[env.get_pt(i)]), round(env.state[env.get_et(i)]),
                                            env.m_actions,
                                            env.m_actions[i][round(env.state[env.get_ri(i)])].shared,
-                                           env.deadline, 1)
+                                           env.deadline, p_norm=p_norms[0])
 
     print(proba_success)
 

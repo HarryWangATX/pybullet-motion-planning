@@ -1,0 +1,54 @@
+Plan 1:
+Mean Planning Time: 0.6609001016616821
+Mean Execution Time: 402.0
+
+
+Mean Planning Time: 1.3498483800888061
+Mean Execution Time: 752.0
+
+
+Mean Planning Time: 112.6177730846405
+Mean Execution Time: 2175.88
+
+
+Plan 2:
+
+Mean Planning Time: 18.016506929397583
+Mean Execution Time: 592.26
+
+
+Mean Planning Time: 111.65748666286468
+Mean Execution Time: 1201.6
+
+
+Mean Planning Time: 5.839682230949402
+Mean Execution Time: 800.64
+
+Plan 3:
+
+This action is shared with the first action of Plan 2 (just ran a straight line, use statistics in plan 2)
+Mean Planning Time: 0.6508908891677856
+Mean Execution T0ime: 402.0
+
+
+Mean Planning Time: 41.081417717933654
+Mean Execution Time: 1082.7
+
+
+Mean Planning Time: 7.065909376144409
+Mean Execution Time: 804.18
+
+Plan 4:
+
+Mean Planning Time: 34.079473004341125
+Mean Execution Time: 943.06
+
+
+Mean Planning Time: 64.14212776660919
+Mean Execution Time: 1385.4
+
+
+Mean Planning Time: 10.160723686218262
+Mean Execution Time: 846.3
+
+

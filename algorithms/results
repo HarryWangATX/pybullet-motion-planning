@@ -1,0 +1,11 @@
+DP RERUN
+
+P-Norm 10 - Environment 1 - Average Reward Per 1000 Episodes: 0.481
+
+DP NO RERUN
+
+P-Norm 10 - Environment 1 - Average Reward Per 1000 Episodes: 0.165
+
+GREEDY
+
+Environment 1 - Average Reward Per 10000 Episodes: 0.4269
